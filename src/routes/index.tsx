@@ -1,23 +1,252 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
+import base from "@/data/base1.json";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Películas Compatíveis — Busca rápida" },
+      { name: "description", content: "Encontre películas compatíveis entre modelos de celular por marca ou modelo." },
+      { property: "og:title", content: "Películas Compatíveis — Busca rápida" },
+      { property: "og:description", content: "Busca, filtros e cadastro de compatibilidade de películas de celular." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+type Model = { id: string; modelo: string; marca: string; compativeis: string[]; fonte: string };
+type Group = { grupo: string; marca: string; membros: string[] };
+const KEY = "peliculas-models-v1";
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+
 function Index() {
+  const [models, setModels] = useState<Model[]>(base.models as Model[]);
+  const [loaded, setLoaded] = useState(false);
+  const [q, setQ] = useState("");
+  const [marca, setMarca] = useState("Todas");
+  const [onlyCompat, setOnlyCompat] = useState(false);
+  const [tab, setTab] = useState<"modelos" | "grupos">("modelos");
+  const [selected, setSelected] = useState<Model | null>(null);
+  const [editing, setEditing] = useState<Model | null>(null);
+
+  useEffect(() => {
+    const s = localStorage.getItem(KEY);
+    if (s) setModels(JSON.parse(s));
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (loaded) localStorage.setItem(KEY, JSON.stringify(models));
+  }, [models, loaded]);
+
+  const marcas = useMemo(() => ["Todas", ...Array.from(new Set(models.map((m) => m.marca))).sort()], [models]);
+  const nq = norm(q);
+  const filtered = models.filter(
+    (m) =>
+      (marca === "Todas" || m.marca === marca) &&
+      (!onlyCompat || m.compativeis.length > 0) &&
+      (!nq || norm(m.modelo).includes(nq) || norm(m.marca).includes(nq) || m.compativeis.some((c) => norm(c).includes(nq))),
+  );
+  const groups = (base.groups as Group[]).filter(
+    (g) => (marca === "Todas" || g.marca === marca) && (!nq || g.membros.some((x) => norm(x).includes(nq)) || norm(g.grupo).includes(nq)),
+  );
+
+  const save = (m: Model) => {
+    setModels((prev) => (prev.some((p) => p.id === m.id) ? prev.map((p) => (p.id === m.id ? m : p)) : [m, ...prev]));
+    setEditing(null);
+    setSelected(m);
+  };
+  const remove = (id: string) => {
+    if (!confirm("Excluir este modelo?")) return;
+    setModels((p) => p.filter((m) => m.id !== id));
+    setSelected(null);
+  };
+  const findByName = (name: string) => models.find((m) => norm(m.modelo) === norm(name));
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-border">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <Smartphone className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight">Películas Compatíveis</h1>
+              <p className="text-xs text-muted-foreground">{models.length} modelos · Base 1</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => { if (confirm("Restaurar dados da planilha?")) { setModels(base.models as Model[]); setSelected(null); } }}
+              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
+            >
+              <RotateCcw className="h-4 w-4" /> <span className="hidden sm:inline">Restaurar</span>
+            </button>
+            <button
+              onClick={() => setEditing({ id: crypto.randomUUID(), modelo: "", marca: marca === "Todas" ? "" : marca, compativeis: [], fonte: "Cadastro manual" })}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              <Plus className="h-4 w-4" /> Novo modelo
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-6xl px-6 py-12">
+          <h2 className="max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">Qual película serve no seu celular?</h2>
+          <div className="mt-6 flex items-center gap-3 rounded-2xl bg-background px-5 py-4 text-foreground shadow-2xl">
+            <Search className="h-5 w-5 text-muted-foreground" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Buscar modelo ou marca… ex: iphone13, galaxy a12, moto g"
+              className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
+            />
+            {q && <button onClick={() => setQ("")}><X className="h-4 w-4" /></button>}
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto max-w-6xl px-6 py-8">
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          {marcas.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMarca(m)}
+              className={`rounded-full border px-3 py-1.5 text-sm transition ${marca === m ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-foreground"}`}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
+          <div className="flex gap-6">
+            {(["modelos", "grupos"] as const).map((t) => (
+              <button key={t} onClick={() => setTab(t)} className={`pb-2 text-sm font-semibold capitalize ${tab === t ? "border-b-2 border-foreground" : "text-muted-foreground"}`}>
+                {t} ({t === "modelos" ? filtered.length : groups.length})
+              </button>
+            ))}
+          </div>
+          {tab === "modelos" && (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" checked={onlyCompat} onChange={(e) => setOnlyCompat(e.target.checked)} className="accent-foreground" />
+              Só com compatíveis
+            </label>
+          )}
+        </div>
+
+        {tab === "modelos" ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, 120).map((m) => (
+              <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
+                <div className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</div>
+                <div className="mt-1 text-lg font-bold">{m.modelo}</div>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {m.compativeis.slice(0, 3).map((c) => (
+                    <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>
+                  ))}
+                  {m.compativeis.length > 3 && <span className="text-xs text-muted-foreground">+{m.compativeis.length - 3}</span>}
+                  {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis</span>}
+                </div>
+              </button>
+            ))}
+            {filtered.length === 0 && <p className="col-span-full py-16 text-center text-muted-foreground">Nenhum modelo encontrado.</p>}
+            {filtered.length > 120 && <p className="col-span-full text-center text-sm text-muted-foreground">Mostrando 120 de {filtered.length}. Refine a busca.</p>}
+          </div>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {groups.map((g) => (
+              <div key={g.grupo} className="rounded-2xl border border-border p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-bold"><Layers className="h-4 w-4" />{g.grupo}</div>
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{g.membros.length}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {g.membros.map((x) => (
+                    <span key={x} className={`rounded-md border px-2 py-0.5 text-xs ${nq && norm(x).includes(nq) ? "border-foreground bg-foreground text-background" : "border-border"}`}>{x}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {selected && (
+        <Overlay onClose={() => setSelected(null)}>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground">{selected.marca}</div>
+          <h3 className="text-2xl font-black">{selected.modelo}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{selected.fonte}</p>
+          <h4 className="mt-6 text-sm font-semibold">Películas compatíveis ({selected.compativeis.length})</h4>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {selected.compativeis.map((c) => {
+              const t = findByName(c);
+              return (
+                <button key={c} disabled={!t} onClick={() => t && setSelected(t)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:border-foreground disabled:hover:border-border">
+                  {c}
+                </button>
+              );
+            })}
+            {selected.compativeis.length === 0 && <p className="text-sm text-muted-foreground">Nenhum compatível cadastrado.</p>}
+          </div>
+          <div className="mt-8 flex gap-2">
+            <button onClick={() => { setEditing(selected); setSelected(null); }} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"><Pencil className="h-4 w-4" />Editar</button>
+            <button onClick={() => remove(selected.id)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"><Trash2 className="h-4 w-4" />Excluir</button>
+          </div>
+        </Overlay>
+      )}
+
+      {editing && <Editor model={editing} marcas={marcas.slice(1)} onSave={save} onClose={() => setEditing(null)} />}
     </div>
+  );
+}
+
+function Overlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative w-full max-w-lg rounded-3xl bg-background p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute right-5 top-5" aria-label="Fechar"><X className="h-5 w-5" /></button>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Editor({ model, marcas, onSave, onClose }: { model: Model; marcas: string[]; onSave: (m: Model) => void; onClose: () => void }) {
+  const [m, setM] = useState(model);
+  const [c, setC] = useState(model.compativeis.join("; "));
+  const field = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus:border-foreground";
+  return (
+    <Overlay onClose={onClose}>
+      <h3 className="text-xl font-black">{model.modelo ? "Editar modelo" : "Novo modelo"}</h3>
+      <form
+        className="mt-5 space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!m.modelo.trim() || !m.marca.trim()) return;
+          onSave({ ...m, modelo: m.modelo.trim(), marca: m.marca.trim(), compativeis: c.split(/[;\n]/).map((x) => x.trim()).filter(Boolean) });
+        }}
+      >
+        <label className="block text-sm font-medium">Marca
+          <input list="marcas" required value={m.marca} onChange={(e) => setM({ ...m, marca: e.target.value })} className={field} />
+          <datalist id="marcas">{marcas.map((x) => <option key={x} value={x} />)}</datalist>
+        </label>
+        <label className="block text-sm font-medium">Modelo
+          <input required value={m.modelo} onChange={(e) => setM({ ...m, modelo: e.target.value })} className={field} placeholder="ex: Samsung Galaxya15" />
+        </label>
+        <label className="block text-sm font-medium">Compatíveis (separe com ;)
+          <textarea rows={4} value={c} onChange={(e) => setC(e.target.value)} className={field} />
+        </label>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-full border border-border px-4 py-2 text-sm">Cancelar</button>
+          <button className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Salvar</button>
+        </div>
+      </form>
+    </Overlay>
   );
 }
