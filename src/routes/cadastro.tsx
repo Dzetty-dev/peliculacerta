@@ -41,7 +41,7 @@ function Cadastro() {
       else setMsg("Conta criada! Confira seu e-mail para confirmar o cadastro.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
-      if (error) setErro("E-mail ou senha inválidos.");
+      if (error) setErro(/confirm/i.test(error.message) ? "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada." : "E-mail ou senha inválidos.");
       else navigate({ to: "/" });
     }
     setBusy(false);
