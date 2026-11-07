@@ -57,10 +57,10 @@ function Index() {
     (m) =>
       (marca === "Todas" || m.marca === marca) &&
       (!onlyCompat || m.compativeis.length > 0) &&
-      (!nq || norm(m.modelo).includes(nq) || norm(m.marca).includes(nq) || m.compativeis.some((c) => norm(c).includes(nq))),
+      (!nq || norm(m.modelo) === nq || norm(m.modelo) === norm(m.marca) + nq),
   );
   const b2 = (base2.models as B2[]).filter(
-    (m) => (marca === "Todas" || norm(m.marca) === norm(marca)) && !!nq && (norm(m.modelo).includes(nq) || norm(m.marca).includes(nq) || m.compativeis.some((c) => norm(c).includes(nq))),
+    (m) => (marca === "Todas" || norm(m.marca) === norm(marca)) && !!nq && (norm(m.modelo) === nq || norm(m.modelo) === norm(m.marca) + nq),
   );
   const fallback = !!nq && filtered.length === 0;
   const groups = (base.groups as Group[]).filter(
