@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
@@ -79,6 +79,7 @@ function Index() {
             </div>
           </div>
           <div className="flex gap-2">
+            <Link to="/cadastro" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Entrar / Cadastrar</Link>
             <button
               onClick={() => { if (confirm("Restaurar dados da planilha?")) { setModels(base.models as Model[]); setSelected(null); } }}
               className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
