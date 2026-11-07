@@ -140,7 +140,12 @@ function Index() {
           )}
         </div>
 
-        {tab === "modelos" ? (
+        {!nq ? (
+          <div className="py-20 text-center text-muted-foreground">
+            <Search className="mx-auto mb-3 h-8 w-8" />
+            <p>Digite na busca acima para ver os modelos.</p>
+          </div>
+        ) : tab === "modelos" ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, 120).map((m) => (
               <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
