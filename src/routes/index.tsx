@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
@@ -79,6 +79,7 @@ function Index() {
             </div>
           </div>
           <div className="flex gap-2">
+            <Link to="/cadastro" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Entrar / Cadastrar</Link>
             <button
               onClick={() => { if (confirm("Restaurar dados da planilha?")) { setModels(base.models as Model[]); setSelected(null); } }}
               className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
@@ -140,7 +141,12 @@ function Index() {
           )}
         </div>
 
-        {tab === "modelos" ? (
+        {!nq ? (
+          <div className="py-20 text-center text-muted-foreground">
+            <Search className="mx-auto mb-3 h-8 w-8" />
+            <p>Digite na busca acima para ver os modelos.</p>
+          </div>
+        ) : tab === "modelos" ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, 120).map((m) => (
               <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
