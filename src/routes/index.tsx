@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
+import base2 from "@/data/base2.json";
+
+type B2 = { id: string; modelo: string; marca: string; compativeis: string[]; status: string; tela: string };
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,7 +23,12 @@ export const Route = createFileRoute("/")({
 type Model = { id: string; modelo: string; marca: string; compativeis: string[]; fonte: string };
 type Group = { grupo: string; marca: string; membros: string[] };
 const KEY = "peliculas-models-v1";
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+function Badge({ b }: { b: 1 | 2 }) {
+  return b === 1
+    ? <span className="rounded-full bg-base1 px-2 py-0.5 text-[10px] font-semibold text-base1-foreground">Base 1 - Referência</span>
+    : <span className="rounded-full bg-base2 px-2 py-0.5 text-[10px] font-semibold text-base2-foreground">Base 2 - Alternativa</span>;
+}
 
 function Index() {
   const [models, setModels] = useState<Model[]>(base.models as Model[]);
@@ -31,6 +39,8 @@ function Index() {
   const [tab, setTab] = useState<"modelos" | "grupos">("modelos");
   const [selected, setSelected] = useState<Model | null>(null);
   const [editing, setEditing] = useState<Model | null>(null);
+  const [showB2, setShowB2] = useState(false);
+  useEffect(() => setShowB2(false), [q]);
 
   useEffect(() => {
     const s = localStorage.getItem(KEY);
@@ -49,6 +59,10 @@ function Index() {
       (!onlyCompat || m.compativeis.length > 0) &&
       (!nq || norm(m.modelo).includes(nq) || norm(m.marca).includes(nq) || m.compativeis.some((c) => norm(c).includes(nq))),
   );
+  const b2 = (base2.models as B2[]).filter(
+    (m) => (marca === "Todas" || norm(m.marca) === norm(marca)) && !!nq && (norm(m.modelo).includes(nq) || norm(m.marca).includes(nq) || m.compativeis.some((c) => norm(c).includes(nq))),
+  );
+  const fallback = !!nq && filtered.length === 0;
   const groups = (base.groups as Group[]).filter(
     (g) => (marca === "Todas" || g.marca === marca) && (!nq || g.membros.some((x) => norm(x).includes(nq)) || norm(g.grupo).includes(nq)),
   );
@@ -147,10 +161,12 @@ function Index() {
             <p>Digite na busca acima para ver os modelos.</p>
           </div>
         ) : tab === "modelos" ? (
+          <div>
+            {filtered.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.slice(0, 120).map((m) => (
               <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
-                <div className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</div>
+                <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
                 <div className="mt-1 text-lg font-bold">{m.modelo}</div>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {m.compativeis.slice(0, 3).map((c) => (
@@ -161,8 +177,39 @@ function Index() {
                 </div>
               </button>
             ))}
-            {filtered.length === 0 && <p className="col-span-full py-16 text-center text-muted-foreground">Nenhum modelo encontrado.</p>}
             {filtered.length > 120 && <p className="col-span-full text-center text-sm text-muted-foreground">Mostrando 120 de {filtered.length}. Refine a busca.</p>}
+          </div>
+            )}
+            {filtered.length > 0 && !showB2 && (
+              <div className="mt-6 text-center">
+                <button onClick={() => setShowB2(true)} className="rounded-full border border-border px-5 py-2 text-sm hover:bg-accent">Consultar na Base 2</button>
+              </div>
+            )}
+            {fallback && b2.length > 0 && (
+              <p className="mb-4 rounded-xl bg-base2 px-4 py-2.5 text-sm text-base2-foreground">Modelo não encontrado na Base 1. Exibindo compatibilidades da Base 2 (Complementar).</p>
+            )}
+            {(fallback || showB2) && (
+              <div className={filtered.length > 0 ? "mt-8" : ""}>
+                {filtered.length > 0 && <h3 className="mb-3 text-sm font-semibold">Resultados da Base 2 ({b2.length})</h3>}
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {b2.slice(0, 120).map((m) => (
+                    <div key={m.id} className="rounded-2xl border border-dashed border-border p-5">
+                      <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={2} /></div>
+                      <div className="mt-1 text-lg font-bold">{m.modelo}</div>
+                      {m.tela && <div className="text-xs text-muted-foreground">Tela {m.tela}" · {m.status}</div>}
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {m.compativeis.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}
+                        {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis validados</span>}
+                      </div>
+                    </div>
+                  ))}
+                  {showB2 && b2.length === 0 && <p className="col-span-full py-6 text-center text-sm text-muted-foreground">Nada encontrado na Base 2 para "{q}".</p>}
+                </div>
+              </div>
+            )}
+            {fallback && b2.length === 0 && (
+              <p className="py-16 text-center text-muted-foreground">Nenhuma compatibilidade encontrada em nenhuma das bases para "{q}".</p>
+            )}
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
