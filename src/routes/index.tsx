@@ -9,9 +9,9 @@ type B2 = { id: string; modelo: string; marca: string; compativeis: string[]; st
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Películas Compatíveis — Busca rápida" },
+      { title: "Minha Película — Busca rápida" },
       { name: "description", content: "Encontre películas compatíveis entre modelos de celular por marca ou modelo." },
-      { property: "og:title", content: "Películas Compatíveis — Busca rápida" },
+      { property: "og:title", content: "Minha Película — Busca rápida" },
       { property: "og:description", content: "Busca, filtros e cadastro de compatibilidade de películas de celular." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -103,7 +103,7 @@ function Index() {
               <Smartphone className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight">Películas Compatíveis</h1>
+              <h1 className="text-lg font-bold tracking-tight">Minha Película</h1>
               <p className="text-xs text-muted-foreground">{models.length} modelos · Base 1</p>
             </div>
           </div>

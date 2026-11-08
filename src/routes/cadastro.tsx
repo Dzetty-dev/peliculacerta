@@ -7,9 +7,9 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/cadastro")({
   head: () => ({
     meta: [
-      { title: "Criar conta — Películas Compatíveis" },
+      { title: "Criar conta — Minha Película" },
       { name: "description", content: "Cadastre-se ou entre para usar o buscador de películas compatíveis." },
-      { property: "og:title", content: "Criar conta — Películas Compatíveis" },
+      { property: "og:title", content: "Criar conta — Minha Película" },
       { property: "og:description", content: "Cadastro e login de usuários do buscador de películas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -58,7 +58,7 @@ function Cadastro() {
       <div className="w-full max-w-md rounded-3xl border border-border p-8 shadow-2xl">
         <Link to="/" className="mb-6 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Smartphone className="h-5 w-5" /></div>
-          <span className="font-bold">Películas Compatíveis</span>
+          <span className="font-bold">Minha Película</span>
         </Link>
         <h1 className="text-2xl font-black">{mode === "cadastro" ? "Criar conta" : "Entrar"}</h1>
         <form onSubmit={submit} className="mt-6 space-y-4">
