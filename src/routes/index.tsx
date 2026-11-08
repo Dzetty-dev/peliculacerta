@@ -30,6 +30,21 @@ function Badge({ b }: { b: 1 | 2 }) {
     : <span className="rounded-full bg-base2 px-2 py-0.5 text-[10px] font-semibold text-base2-foreground">Base 2 - Alternativa</span>;
 }
 
+const BRANDS = ["Apple", "Asus", "Infinix", "Itel", "LG", "Lenovo", "Motorola", "Nokia", "Oppo", "Realme", "Samsung", "Tecno", "Xiaomi"];
+const ALIAS: Record<string, string> = { iphone: "Apple", galaxy: "Samsung", moto: "Motorola", redmi: "Xiaomi", poco: "Xiaomi", mi: "Xiaomi" };
+function brandOf(name: string, models: { modelo: string; marca: string }[]) {
+  const hit = models.find((m) => norm(m.modelo) === norm(name));
+  if (hit) return hit.marca;
+  const w = name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+  const b = BRANDS.find((x) => x.toLowerCase() === w) || ALIAS[w] || BRANDS.find((x) => norm(name).startsWith(x.toLowerCase()));
+  return b || "Outros";
+}
+function groupByBrand(list: string[], models: { modelo: string; marca: string }[]) {
+  const g = new Map<string, string[]>();
+  list.forEach((c) => { const b = brandOf(c, models); g.set(b, [...(g.get(b) || []), c]); });
+  return Array.from(g.entries());
+}
+
 function Index() {
   const [models, setModels] = useState<Model[]>(base.models as Model[]);
   const [loaded, setLoaded] = useState(false);
@@ -197,8 +212,13 @@ function Index() {
                       <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={2} /></div>
                       <div className="mt-1 text-lg font-bold">{m.modelo}</div>
                       {m.tela && <div className="text-xs text-muted-foreground">Tela {m.tela}" · {m.status}</div>}
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {m.compativeis.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}
+                      <div className="mt-3 space-y-2">
+                        {groupByBrand(m.compativeis, [...models, ...(base2.models as B2[])]).map(([b, list]) => (
+                          <div key={b}>
+                            <div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
+                            <div className="flex flex-wrap gap-1">{list.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
+                          </div>
+                        ))}
                         {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis validados</span>}
                       </div>
                     </div>
@@ -236,15 +256,22 @@ function Index() {
           <h3 className="text-2xl font-black">{selected.modelo}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{selected.fonte}</p>
           <h4 className="mt-6 text-sm font-semibold">Películas compatíveis ({selected.compativeis.length})</h4>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {selected.compativeis.map((c) => {
-              const t = findByName(c);
-              return (
-                <button key={c} disabled={!t} onClick={() => t && setSelected(t)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:border-foreground disabled:hover:border-border">
-                  {c}
-                </button>
-              );
-            })}
+          <div className="mt-2 space-y-4">
+            {groupByBrand(selected.compativeis, models).map(([b, list]) => (
+              <div key={b}>
+                <div className="mb-1.5 text-xs font-bold uppercase tracking-widest">{b}</div>
+                <div className="flex flex-wrap gap-2">
+                  {list.map((c) => {
+                    const t = findByName(c);
+                    return (
+                      <button key={c} disabled={!t} onClick={() => t && setSelected(t)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:border-foreground disabled:hover:border-border">
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
             {selected.compativeis.length === 0 && <p className="text-sm text-muted-foreground">Nenhum compatível cadastrado.</p>}
           </div>
           <div className="mt-8 flex gap-2">
