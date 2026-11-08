@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import base2 from "@/data/base2.json";
