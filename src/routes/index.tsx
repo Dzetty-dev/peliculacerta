@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
+import logo from "@/assets/logo.png";
 import base2 from "@/data/base2.json";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -125,9 +126,7 @@ function Index() {
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Smartphone className="h-5 w-5" />
-            </div>
+            <img src={logo} alt="Película Certa" width={40} height={40} className="h-10 w-10 rounded-xl" />
             <div>
               <h1 className="text-lg font-bold tracking-tight">Película Certa</h1>
               <p className="text-xs text-muted-foreground">{models.length} modelos · Base 1</p>
