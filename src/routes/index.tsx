@@ -183,11 +183,13 @@ function Index() {
               <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
                 <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
                 <div className="mt-1 text-lg font-bold">{m.modelo}</div>
-                <div className="mt-3 flex flex-wrap gap-1">
-                  {m.compativeis.slice(0, 3).map((c) => (
-                    <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>
+                <div className="mt-3 space-y-2">
+                  {groupByBrand(m.compativeis, models).map(([b, list]) => (
+                    <div key={b}>
+                      <div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
+                      <div className="flex flex-wrap gap-1">{list.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
+                    </div>
                   ))}
-                  {m.compativeis.length > 3 && <span className="text-xs text-muted-foreground">+{m.compativeis.length - 3}</span>}
                   {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis</span>}
                 </div>
               </button>
