@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Smartphone, Layers, RotateCcw } from "lucide-react";
 import base from "@/data/base1.json";
 import base2 from "@/data/base2.json";
+import { supabase } from "@/integrations/supabase/client";
 
 type B2 = { id: string; modelo: string; marca: string; compativeis: string[]; status: string; tela: string };
 
@@ -56,6 +57,18 @@ function Index() {
   const [editing, setEditing] = useState<Model | null>(null);
   const [showB2, setShowB2] = useState(false);
   useEffect(() => setShowB2(false), [q]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [aprovados, setAprovados] = useState<Model[]>([]);
+  const [aviso, setAviso] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.from("sugestoes").select("*").eq("status", "aprovado").then(({ data }) =>
+      setAprovados((data || []).map((d) => ({ id: d.id, modelo: d.modelo, marca: d.marca, compativeis: d.compativeis, fonte: "Sugestão aprovada" }))));
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin");
+      setIsAdmin(!!r?.length);
+    });
+  }, []);
 
   useEffect(() => {
     const s = localStorage.getItem(KEY);
@@ -66,9 +79,10 @@ function Index() {
     if (loaded) localStorage.setItem(KEY, JSON.stringify(models));
   }, [models, loaded]);
 
-  const marcas = useMemo(() => ["Todas", ...Array.from(new Set(models.map((m) => m.marca))).sort()], [models]);
+  const all = useMemo(() => [...models, ...aprovados.filter((a) => !models.some((m) => m.id === a.id))], [models, aprovados]);
+  const marcas = useMemo(() => ["Todas", ...Array.from(new Set(all.map((m) => m.marca))).sort()], [all]);
   const nq = norm(q);
-  const filtered = models.filter(
+  const filtered = all.filter(
     (m) =>
       (marca === "Todas" || m.marca === marca) &&
       (!onlyCompat || m.compativeis.length > 0) &&
@@ -82,7 +96,19 @@ function Index() {
     (g) => (marca === "Todas" || g.marca === marca) && (!nq || g.membros.some((x) => norm(x).includes(nq)) || norm(g.grupo).includes(nq)),
   );
 
-  const save = (m: Model) => {
+  const save = async (m: Model) => {
+    const isNew = !all.some((p) => p.id === m.id);
+    if (isNew && !isAdmin) {
+      const { data: u } = await supabase.auth.getUser();
+      const { error } = await supabase.from("sugestoes").insert({ modelo: m.modelo, marca: m.marca, compativeis: m.compativeis, status: "pendente", created_by: u.user?.id ?? null });
+      setEditing(null);
+      setAviso(error ? "Não foi possível enviar a sugestão." : "Obrigado! Sua sugestão foi enviada e será publicada após aprovação.");
+      return;
+    }
+    if (isNew && isAdmin) {
+      const { data } = await supabase.from("sugestoes").insert({ modelo: m.modelo, marca: m.marca, compativeis: m.compativeis, status: "aprovado" }).select().single();
+      if (data) { const n = { ...m, id: data.id }; setAprovados((p) => [n, ...p]); setEditing(null); setSelected(n); return; }
+    }
     setModels((prev) => (prev.some((p) => p.id === m.id) ? prev.map((p) => (p.id === m.id ? m : p)) : [m, ...prev]));
     setEditing(null);
     setSelected(m);
@@ -108,6 +134,7 @@ function Index() {
             </div>
           </div>
           <div className="flex gap-2">
+            {isAdmin && <Link to="/aprovacoes" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Aprovações</Link>}
             <Link to="/cadastro" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Entrar / Cadastrar</Link>
             <button
               onClick={() => { if (confirm("Restaurar dados da planilha?")) { setModels(base.models as Model[]); setSelected(null); } }}
@@ -143,6 +170,7 @@ function Index() {
       </section>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
+        {aviso && <div className="mb-6 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
         <div className="mb-6 flex flex-wrap items-center gap-2">
           {marcas.map((m) => (
             <button
@@ -306,6 +334,7 @@ function Editor({ model, marcas, onSave, onClose }: { model: Model; marcas: stri
   return (
     <Overlay onClose={onClose}>
       <h3 className="text-xl font-black">{model.modelo ? "Editar modelo" : "Novo modelo"}</h3>
+      {!model.modelo && <p className="mt-1 text-xs text-muted-foreground">Visitantes: o modelo será enviado como sugestão e publicado só após aprovação.</p>}
       <form
         className="mt-5 space-y-4"
         onSubmit={(e) => {
