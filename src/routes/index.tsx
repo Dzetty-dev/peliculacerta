@@ -304,10 +304,10 @@ function Index() {
             ))}
             {selected.compativeis.length === 0 && <p className="text-sm text-muted-foreground">Nenhum compatível cadastrado.</p>}
           </div>
-          <div className="mt-8 flex gap-2">
+          {isAdmin && <div className="mt-8 flex gap-2">
             <button onClick={() => { setEditing(selected); setSelected(null); }} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"><Pencil className="h-4 w-4" />Editar</button>
             <button onClick={() => remove(selected.id)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"><Trash2 className="h-4 w-4" />Excluir</button>
-          </div>
+          </div>}
         </Overlay>
       )}
 
