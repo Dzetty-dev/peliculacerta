@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Smartphone } from "lucide-react";
+import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 
@@ -57,7 +57,7 @@ function Cadastro() {
     <div className="grid min-h-screen place-items-center bg-background px-4 text-foreground">
       <div className="w-full max-w-md rounded-3xl border border-border p-8 shadow-2xl">
         <Link to="/" className="mb-6 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground"><Smartphone className="h-5 w-5" /></div>
+          <img src={logo} alt="Película Certa" width={40} height={40} className="h-10 w-10 rounded-xl" />
           <span className="font-bold">Película Certa</span>
         </Link>
         <h1 className="text-2xl font-black">{mode === "cadastro" ? "Criar conta" : "Entrar"}</h1>
