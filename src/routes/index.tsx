@@ -5,6 +5,7 @@ import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import base2 from "@/data/base2.json";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 type B2 = { id: string; modelo: string; marca: string; compativeis: string[]; status: string; tela: string };
 
@@ -317,10 +318,12 @@ function Index() {
 
 function Overlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/60 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="relative w-full max-w-lg rounded-3xl bg-background p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} className="absolute right-5 top-5" aria-label="Fechar"><X className="h-5 w-5" /></button>
-        {children}
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-foreground/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label="Detalhes do modelo" className="relative flex max-h-[calc(100dvh-2rem)] w-full min-w-0 max-w-lg flex-col overflow-hidden rounded-3xl bg-background shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <Button type="button" variant="ghost" size="icon" onClick={onClose} className="absolute right-3 top-3 z-10 bg-background" aria-label="Fechar"><X className="h-5 w-5" /></Button>
+        <div className="min-h-0 overflow-y-auto overscroll-contain p-7 pt-14 [overflow-wrap:anywhere] [-webkit-overflow-scrolling:touch]">
+          {children}
+        </div>
       </div>
     </div>
   );

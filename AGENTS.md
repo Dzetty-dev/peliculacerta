@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep model details and editing in the shared viewport-bounded overlay with an internally scrolling body and a stationary close control so long content remains accessible on mobile.
