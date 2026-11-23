@@ -26,7 +26,7 @@ export const Route = createFileRoute("/")({
 type Model = { id: string; modelo: string; marca: string; compativeis: string[]; fonte: string };
 type Group = { grupo: string; marca: string; membros: string[] };
 const KEY = "peliculas-models-v1";
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+const norm = (s: unknown) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 function Badge({ b }: { b: 1 | 2 }) {
   return b === 1
     ? <span className="rounded-full bg-base1 px-2 py-0.5 text-[10px] font-semibold text-base1-foreground">Base 1 - Referência</span>
@@ -67,7 +67,7 @@ function Index() {
   const [aviso, setAviso] = useState<string | null>(null);
   useEffect(() => {
     supabase.from("sugestoes").select("*").eq("status", "aprovado").then(({ data }) =>
-      setAprovados((data || []).map((d) => ({ id: d.id, modelo: d.modelo, marca: d.marca, compativeis: d.compativeis, fonte: "Sugestão aprovada" }))));
+      setAprovados((data || []).map((d) => ({ id: d.id, modelo: d.modelo ?? "", marca: d.marca ?? "", compativeis: (d.compativeis ?? []).filter(Boolean), fonte: "Sugestão aprovada" }))));
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).eq("role", "admin");
@@ -77,7 +77,7 @@ function Index() {
 
   useEffect(() => {
     const s = localStorage.getItem(KEY);
-    try { const v = s && JSON.parse(s); if (Array.isArray(v) && v.every((m) => m && typeof m.modelo === "string" && Array.isArray(m.compativeis))) setModels(v); else if (s) localStorage.removeItem(KEY); } catch { localStorage.removeItem(KEY); }
+    try { const v = s && JSON.parse(s); if (Array.isArray(v) && v.every((m) => m && typeof m.id === "string" && typeof m.modelo === "string" && typeof m.marca === "string" && Array.isArray(m.compativeis) && m.compativeis.every((x: unknown) => typeof x === "string"))) setModels(v); else if (s) localStorage.removeItem(KEY); } catch { localStorage.removeItem(KEY); }
     setLoaded(true);
   }, []);
   useEffect(() => {
