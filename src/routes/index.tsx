@@ -35,6 +35,9 @@ function Badge({ b }: { b: 1 | 2 }) {
 
 const BRANDS = ["Apple", "Asus", "Infinix", "Itel", "LG", "Lenovo", "Motorola", "Nokia", "Oppo", "Realme", "Samsung", "Tecno", "Xiaomi"];
 const ALIAS: Record<string, string> = { iphone: "Apple", galaxy: "Samsung", moto: "Motorola", redmi: "Xiaomi", poco: "Xiaomi", mi: "Xiaomi" };
+const STRIP = ["apple","samsung","motorola","xiaomi","galaxy","moto","iphone","redmi","poco","lg","asus","nokia","oppo","realme","infinix","itel","lenovo","tecno"];
+const keysOf = (s: string) => { const out = new Set([norm(s)]); let cur = norm(s); for (let i = 0; i < 2; i++) { const p = STRIP.find((w) => cur.startsWith(w) && cur.length > w.length); if (!p) break; cur = cur.slice(p.length); out.add(cur); } return out; };
+const matches = (m: { modelo: string; marca: string }, term: string) => { const q = keysOf(term); const mk = keysOf(m.modelo); mk.add(norm(m.modelo).replace(norm(m.marca), "")); for (const k of q) if (k && mk.has(k)) return true; return false; };
 function brandOf(name: string, models: { modelo: string; marca: string }[]) {
   const hit = models.find((m) => norm(m.modelo) === norm(name));
   if (hit) return hit.marca;
@@ -74,7 +77,7 @@ function Index() {
 
   useEffect(() => {
     const s = localStorage.getItem(KEY);
-    if (s) setModels(JSON.parse(s));
+    try { const v = s && JSON.parse(s); if (Array.isArray(v) && v.every((m) => m && typeof m.modelo === "string" && Array.isArray(m.compativeis))) setModels(v); else if (s) localStorage.removeItem(KEY); } catch { localStorage.removeItem(KEY); }
     setLoaded(true);
   }, []);
   useEffect(() => {
@@ -137,8 +140,7 @@ function Index() {
     </div>
   );
   const Answer = ({ term }: { term: string }) => {
-    const n = norm(term);
-    const match = (m: { modelo: string; marca: string }) => norm(m.modelo) === n || norm(m.modelo) === norm(m.marca) + n;
+    const match = (m: { modelo: string; marca: string }) => matches(m, term);
     const r1 = all.filter(match);
     const r2 = (base2.models as B2[]).filter(match);
     if (!r1.length && !r2.length) return <p>Não encontrei compatibilidades para "{term}". Tente digitar o modelo de outra forma.</p>;
