@@ -122,7 +122,7 @@ function Index() {
   };
   const findByName = (name: string) => models.find((m) => norm(m.modelo) === norm(name));
 
-  const [chat, setChat] = useState<{ role: "user" | "bot"; text?: string; term?: string }[]>([
+  const [chat, setChat] = useState<{ role: "user" | "bot"; text?: string; term?: string; typing?: boolean; at?: string }[]>([
     { role: "bot", text: "Olá! 👋 Bem-vindo ao Película Certa.\nDigite o modelo do seu celular e eu mostro quais películas são compatíveis." },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -193,22 +193,32 @@ function Index() {
 
       <main className="mx-auto max-w-3xl px-4 py-6">
         {aviso && <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
-        <div className="flex h-[calc(100dvh-10rem)] flex-col rounded-3xl border border-border">
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-3xl border border-border"><div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground"><img src={logo} alt="" className="h-9 w-9 rounded-full" /><div><div className="text-sm font-semibold">Película Certa</div><div className="text-[11px] opacity-70">{chat.some((c) => c.typing) ? "digitando…" : "online"}</div></div></div>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-secondary overscroll-contain p-4 sm:p-6">
             {chat.map((c, i) => c.role === "user" ? (
-              <div key={i} className="flex justify-end"><div className="max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-sm text-primary-foreground">{c.text}</div></div>
+              <div key={i} className="flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="relative max-w-[80%] rounded-2xl rounded-tr-none bg-primary px-3 pb-1 pt-2 text-sm text-primary-foreground shadow-sm">
+                  {c.text}<span className="ml-3 inline-block translate-y-1 text-[10px] opacity-70">{c.at} ✓✓</span>
+                </div>
+              </div>
             ) : (
-              <div key={i} className="flex gap-2">
-                <img src={logo} alt="" className="h-8 w-8 shrink-0 rounded-lg" />
-                <div className="min-w-0 flex-1 space-y-3 text-sm">
-                  {c.text && <p className="whitespace-pre-line">{c.text}</p>}
-                  {c.term && <Answer term={c.term} />}
+              <div key={i} className="flex animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="min-w-0 max-w-[90%] space-y-3 rounded-2xl rounded-tl-none bg-background px-3 pb-1 pt-2 text-sm shadow-sm">
+                  {c.typing ? (
+                    <div className="flex gap-1 py-2" aria-label="Digitando">
+                      {[0, 150, 300].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${d}ms` }} />)}
+                    </div>
+                  ) : (<>
+                    {c.text && <p className="whitespace-pre-line">{c.text}</p>}
+                    {c.term && <Answer term={c.term} />}
+                    <div className="text-right text-[10px] text-muted-foreground">{c.at}</div>
+                  </>)}
                 </div>
               </div>
             ))}
             <div ref={endRef} />
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); const t = q.trim(); if (!t) return; setChat((p) => [...p, { role: "user", text: t }, { role: "bot", term: t }]); setQ(""); }} className="flex items-center gap-2 border-t border-border p-3">
+          <form onSubmit={(e) => { e.preventDefault(); const t = q.trim(); if (!t) return; const at = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); setChat((p) => [...p, { role: "user", text: t, at }, { role: "bot", typing: true }]); setQ(""); setTimeout(() => setChat((p) => p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot", term: t, at } : c))), 1400); }} className="flex items-center gap-2 border-t border-border p-3">
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="w-full rounded-full bg-secondary px-4 py-2.5 text-sm outline-none" />
             <button className="rounded-full bg-primary p-2.5 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
           </form>
