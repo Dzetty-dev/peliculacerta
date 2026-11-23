@@ -52,7 +52,7 @@ function Aprovacoes() {
             <div key={s.id} className="rounded-2xl border border-border p-5">
               <div className="text-xs uppercase tracking-widest text-muted-foreground">{s.marca}</div>
               <div className="text-lg font-bold">{s.modelo}</div>
-              <div className="mt-2 flex flex-wrap gap-1">{s.compativeis.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
+              <div className="mt-2 flex flex-wrap gap-1">{(s.compativeis ?? []).map((c, i) => <span key={i} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
               <div className="mt-4 flex gap-2">
                 <button onClick={() => decidir(s.id, "aprovado")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"><Check className="h-4 w-4" />Aprovar</button>
                 <button onClick={() => decidir(s.id, "rejeitado")} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"><X className="h-4 w-4" />Recusar</button>
