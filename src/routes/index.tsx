@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import base2 from "@/data/base2.json";
@@ -122,6 +122,45 @@ function Index() {
   };
   const findByName = (name: string) => models.find((m) => norm(m.modelo) === norm(name));
 
+  const [chat, setChat] = useState<{ role: "user" | "bot"; text?: string; term?: string }[]>([
+    { role: "bot", text: "Olá! 👋 Bem-vindo ao Película Certa.\nDigite o modelo do seu celular e eu mostro quais películas são compatíveis." },
+  ]);
+  const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [chat]);
+  const Chips = ({ list, ref2 }: { list: string[]; ref2: { modelo: string; marca: string }[] }) => (
+    <div className="space-y-2">
+      {groupByBrand(list, ref2).map(([b, l]) => (
+        <div key={b}><div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
+          <div className="flex flex-wrap gap-1">{l.map((x) => <span key={x} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{x}</span>)}</div></div>
+      ))}
+      {list.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis</span>}
+    </div>
+  );
+  const Answer = ({ term }: { term: string }) => {
+    const n = norm(term);
+    const match = (m: { modelo: string; marca: string }) => norm(m.modelo) === n || norm(m.modelo) === norm(m.marca) + n;
+    const r1 = all.filter(match);
+    const r2 = (base2.models as B2[]).filter(match);
+    if (!r1.length && !r2.length) return <p>Não encontrei compatibilidades para "{term}". Tente digitar o modelo de outra forma.</p>;
+    return (
+      <>
+        <p>{r1.length ? "Encontrei isto:" : "Não achei na Base 1, mas encontrei na Base 2 (Complementar):"}</p>
+        {r1.map((m) => (
+          <button key={m.id} onClick={() => setSelected(m)} className="block w-full rounded-2xl border border-border p-4 text-left hover:border-foreground">
+            <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
+            <div className="mb-2 mt-1 font-bold">{m.modelo}</div><Chips list={m.compativeis} ref2={models} />
+          </button>
+        ))}
+        {r2.map((m) => (
+          <div key={m.id} className="rounded-2xl border border-dashed border-border p-4">
+            <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={2} /></div>
+            <div className="mb-2 mt-1 font-bold">{m.modelo}</div><Chips list={m.compativeis} ref2={[...models, ...(base2.models as B2[])]} />
+          </div>
+        ))}
+      </>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
@@ -152,132 +191,28 @@ function Index() {
         </div>
       </header>
 
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <h2 className="max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">Qual película serve no seu celular?</h2>
-          <div className="mt-6 flex items-center gap-3 rounded-2xl bg-background px-5 py-4 text-foreground shadow-2xl">
-            <Search className="h-5 w-5 text-muted-foreground" />
-            <input
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar modelo ou marca… ex: iphone13, galaxy a12, moto g"
-              className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
-            />
-            {q && <button onClick={() => setQ("")}><X className="h-4 w-4" /></button>}
-          </div>
-        </div>
-      </section>
-
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        {aviso && <div className="mb-6 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          {marcas.map((m) => (
-            <button
-              key={m}
-              onClick={() => setMarca(m)}
-              className={`rounded-full border px-3 py-1.5 text-sm transition ${marca === m ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-foreground"}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3">
-          <div className="flex gap-6">
-            {(["modelos", "grupos"] as const).map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={`pb-2 text-sm font-semibold capitalize ${tab === t ? "border-b-2 border-foreground" : "text-muted-foreground"}`}>
-                {t} ({t === "modelos" ? filtered.length : groups.length})
-              </button>
-            ))}
-          </div>
-          {tab === "modelos" && (
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <input type="checkbox" checked={onlyCompat} onChange={(e) => setOnlyCompat(e.target.checked)} className="accent-foreground" />
-              Só com compatíveis
-            </label>
-          )}
-        </div>
-
-        {!nq ? (
-          <div className="py-20 text-center text-muted-foreground">
-            <Search className="mx-auto mb-3 h-8 w-8" />
-            <p>Digite na busca acima para ver os modelos.</p>
-          </div>
-        ) : tab === "modelos" ? (
-          <div>
-            {filtered.length > 0 && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.slice(0, 120).map((m) => (
-              <button key={m.id} onClick={() => setSelected(m)} className="group rounded-2xl border border-border p-5 text-left transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-lg">
-                <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
-                <div className="mt-1 text-lg font-bold">{m.modelo}</div>
-                <div className="mt-3 space-y-2">
-                  {groupByBrand(m.compativeis, models).map(([b, list]) => (
-                    <div key={b}>
-                      <div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
-                      <div className="flex flex-wrap gap-1">{list.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
-                    </div>
-                  ))}
-                  {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis</span>}
-                </div>
-              </button>
-            ))}
-            {filtered.length > 120 && <p className="col-span-full text-center text-sm text-muted-foreground">Mostrando 120 de {filtered.length}. Refine a busca.</p>}
-          </div>
-            )}
-            {filtered.length > 0 && !showB2 && (
-              <div className="mt-6 text-center">
-                <button onClick={() => setShowB2(true)} className="rounded-full border border-border px-5 py-2 text-sm hover:bg-accent">Consultar na Base 2</button>
-              </div>
-            )}
-            {fallback && b2.length > 0 && (
-              <p className="mb-4 rounded-xl bg-base2 px-4 py-2.5 text-sm text-base2-foreground">Modelo não encontrado na Base 1. Exibindo compatibilidades da Base 2 (Complementar).</p>
-            )}
-            {(fallback || showB2) && (
-              <div className={filtered.length > 0 ? "mt-8" : ""}>
-                {filtered.length > 0 && <h3 className="mb-3 text-sm font-semibold">Resultados da Base 2 ({b2.length})</h3>}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {b2.slice(0, 120).map((m) => (
-                    <div key={m.id} className="rounded-2xl border border-dashed border-border p-5">
-                      <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={2} /></div>
-                      <div className="mt-1 text-lg font-bold">{m.modelo}</div>
-                      {m.tela && <div className="text-xs text-muted-foreground">Tela {m.tela}" · {m.status}</div>}
-                      <div className="mt-3 space-y-2">
-                        {groupByBrand(m.compativeis, [...models, ...(base2.models as B2[])]).map(([b, list]) => (
-                          <div key={b}>
-                            <div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
-                            <div className="flex flex-wrap gap-1">{list.map((c) => <span key={c} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{c}</span>)}</div>
-                          </div>
-                        ))}
-                        {m.compativeis.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis validados</span>}
-                      </div>
-                    </div>
-                  ))}
-                  {showB2 && b2.length === 0 && <p className="col-span-full py-6 text-center text-sm text-muted-foreground">Nada encontrado na Base 2 para "{q}".</p>}
-                </div>
-              </div>
-            )}
-            {fallback && b2.length === 0 && (
-              <p className="py-16 text-center text-muted-foreground">Nenhuma compatibilidade encontrada em nenhuma das bases para "{q}".</p>
-            )}
-          </div>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {groups.map((g) => (
-              <div key={g.grupo} className="rounded-2xl border border-border p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-bold"><Layers className="h-4 w-4" />{g.grupo}</div>
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{g.membros.length}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {g.membros.map((x) => (
-                    <span key={x} className={`rounded-md border px-2 py-0.5 text-xs ${nq && norm(x).includes(nq) ? "border-foreground bg-foreground text-background" : "border-border"}`}>{x}</span>
-                  ))}
+      <main className="mx-auto max-w-3xl px-4 py-6">
+        {aviso && <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
+        <div className="flex h-[calc(100dvh-10rem)] flex-col rounded-3xl border border-border">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-6">
+            {chat.map((c, i) => c.role === "user" ? (
+              <div key={i} className="flex justify-end"><div className="max-w-[80%] rounded-2xl rounded-br-sm bg-primary px-4 py-2 text-sm text-primary-foreground">{c.text}</div></div>
+            ) : (
+              <div key={i} className="flex gap-2">
+                <img src={logo} alt="" className="h-8 w-8 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-3 text-sm">
+                  {c.text && <p className="whitespace-pre-line">{c.text}</p>}
+                  {c.term && <Answer term={c.term} />}
                 </div>
               </div>
             ))}
+            <div ref={endRef} />
           </div>
-        )}
+          <form onSubmit={(e) => { e.preventDefault(); const t = q.trim(); if (!t) return; setChat((p) => [...p, { role: "user", text: t }, { role: "bot", term: t }]); setQ(""); }} className="flex items-center gap-2 border-t border-border p-3">
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="w-full rounded-full bg-secondary px-4 py-2.5 text-sm outline-none" />
+            <button className="rounded-full bg-primary p-2.5 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
+          </form>
+        </div>
       </main>
 
       {selected && (
