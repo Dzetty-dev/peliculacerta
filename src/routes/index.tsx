@@ -61,7 +61,7 @@ function Index() {
   const [selected, setSelected] = useState<Model | null>(null);
   const [editing, setEditing] = useState<Model | null>(null);
   const [showB2, setShowB2] = useState(false);
-  useEffect(() => setShowB2(false), [q]);
+  useEffect(() => { setShowB2(false); }, [q]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [aprovados, setAprovados] = useState<Model[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -129,7 +129,7 @@ function Index() {
     { role: "bot", text: "Olá! 👋 Bem-vindo ao Película Certa.\nDigite o modelo do seu celular e eu mostro quais películas são compatíveis." },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [chat]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chat]);
   const Chips = ({ list, ref2 }: { list: string[]; ref2: { modelo: string; marca: string }[] }) => (
     <div className="space-y-2">
       {groupByBrand(list, ref2).map(([b, l]) => (
