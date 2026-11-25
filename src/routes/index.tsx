@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot, MoreVertical, History } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,6 +142,8 @@ function Index() {
     { role: "bot", text: "Olá! 👋 Bem-vindo ao Película Certa.\nDigite o modelo do seu celular e eu mostro quais películas são compatíveis." },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chat]);
   const send = (t: string) => {
     const term = t.trim();
@@ -159,7 +161,7 @@ function Index() {
     <div className="space-y-2">
       {groupByBrand(list, ref2).map(([b, l]) => (
         <div key={b}><div className="mb-1 text-[10px] font-bold uppercase tracking-widest">{b}</div>
-          <div className="flex flex-wrap gap-1">{l.map((x) => <span key={x} className="rounded-md bg-secondary px-2 py-0.5 text-xs">{x}</span>)}</div></div>
+          <div className="flex flex-wrap gap-1">{l.map((x) => <span key={x} className="pc-model-chip rounded-md bg-secondary px-2 py-0.5 text-xs">{x}</span>)}</div></div>
       ))}
       {list.length === 0 && <span className="text-xs text-muted-foreground">Sem compatíveis</span>}
     </div>
@@ -186,7 +188,7 @@ function Index() {
       <>
         <p>Encontrei isto:</p>
         {r1.map((m) => (
-          <button key={m.id} onClick={() => setSelected(m)} className="block w-full rounded-2xl border border-border p-4 text-left hover:border-foreground">
+          <button key={m.id} onClick={() => setSelected(m)} className="pc-result-card block w-full rounded-2xl border border-border p-4 text-left hover:border-foreground">
             <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
             <div className="mb-2 mt-1 font-bold">{m.modelo}</div><Chips list={m.compativeis} ref2={models} />
           </button>
@@ -197,7 +199,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border">
+      <header className="pc-topbar border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-center gap-3">
             <img src={logo} alt="Película Certa" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl" />
@@ -225,10 +227,10 @@ function Index() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-2 py-2 sm:px-4 sm:py-6">
+      <main className="pc-main mx-auto max-w-3xl px-2 py-2 sm:px-4 sm:py-6">
         {aviso && <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
-        <div className="flex h-[calc(100dvh-9.5rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)] sm:rounded-3xl border border-border"><div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground"><img src={logo} alt="" className="h-9 w-9 rounded-full" /><div><div className="text-sm font-semibold">Película Certa</div><div className="text-[11px] opacity-70">{chat.some((c) => c.typing) ? "digitando…" : "online"}</div></div></div>
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-secondary overscroll-contain p-4 sm:p-6">
+        <div className="pc-chat flex h-[calc(100dvh-9.5rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)] sm:rounded-3xl border border-border"><div className="pc-chat-head flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground"><img src={logo} alt="" className="h-9 w-9 rounded-full" /><div className="min-w-0 flex-1"><div className="text-sm font-semibold">Película Certa</div><div className="text-[11px] opacity-70">{chat.some((c) => c.typing) ? "digitando…" : "online"}</div></div><button type="button" className="pc-head-action" aria-label="Buscar modelo" onClick={() => inputRef.current?.focus()}><Search className="h-5 w-5" /></button><div className="relative"><button type="button" className="pc-head-action" aria-label="Mais opções" onClick={() => setMenuOpen(v => !v)}><MoreVertical className="h-5 w-5" /></button>{menuOpen && <div className="pc-menu"><button onClick={() => { setChat([{ role: "bot", text: "Olá! 👋 Bem-vindo ao Película Certa.\\nDigite o modelo do seu celular e eu mostro quais películas são compatíveis." }]); setMenuOpen(false); }}>Limpar conversa</button><Link to="/cadastro" onClick={() => setMenuOpen(false)}>Entrar / Cadastrar</Link>{isAdmin && <Link to="/aprovacoes" onClick={() => setMenuOpen(false)}>Aprovações</Link>}</div>}</div></div>
+          <div className="pc-chat-body min-h-0 flex-1 space-y-3 overflow-y-auto bg-secondary overscroll-contain p-4 sm:p-6">
             {chat.map((c, i) => c.role === "user" ? (
               <div key={i} className="flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="relative max-w-[80%] rounded-2xl rounded-tr-none bg-primary px-3 pb-1 pt-2 text-sm text-primary-foreground shadow-sm">
@@ -240,7 +242,7 @@ function Index() {
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-background shadow-sm" aria-hidden="true">
                   <Bot className="h-4 w-4" />
                 </div>
-                <div className="min-w-0 max-w-[85%] space-y-3 rounded-3xl rounded-bl-md bg-background px-4 pb-1 pt-2 text-sm shadow-sm">
+                <div className="pc-bot-bubble min-w-0 max-w-[85%] space-y-3 rounded-3xl rounded-bl-md bg-background px-4 pb-1 pt-2 text-sm shadow-sm">
                   {c.typing ? (
                     <div className="flex gap-1 py-2" aria-label="Digitando">
                       {[0, 150, 300].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${d}ms` }} />)}
@@ -264,9 +266,9 @@ function Index() {
             ))}
             <div ref={endRef} />
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="flex items-center gap-2 border-t border-border p-3">
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="min-w-0 w-full rounded-full bg-secondary px-4 py-2.5 text-base outline-none sm:text-sm" />
-            <button className="shrink-0 rounded-full bg-primary p-3 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
+          <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="pc-composer flex items-center gap-2 border-t border-border p-3">
+            <input ref={inputRef} autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="min-w-0 w-full rounded-full bg-secondary px-4 py-2.5 text-base outline-none sm:text-sm" />
+            <button className="pc-send shrink-0 rounded-full bg-primary p-3 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
           </form>
         </div>
       </main>
