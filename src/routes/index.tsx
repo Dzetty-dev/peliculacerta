@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot, MoreVertical, History } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot, MoreVertical, History, CheckCheck } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
@@ -234,7 +234,7 @@ function Index() {
             {chat.map((c, i) => c.role === "user" ? (
               <div key={i} className="flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="relative max-w-[80%] rounded-2xl rounded-tr-none bg-primary px-3 pb-1 pt-2 text-sm text-primary-foreground shadow-sm">
-                  {c.text}<span className="ml-3 inline-block translate-y-1 text-[10px] opacity-70">{c.at} ✓✓</span>
+                  {c.text}<span className="ml-2 inline-flex translate-y-0.5 items-center gap-1 text-[10px] opacity-80"><span>{c.at}</span><CheckCheck className="h-3.5 w-3.5 text-sky-400" strokeWidth={2.5} aria-label="Mensagem lida" /></span>
                 </div>
               </div>
             ) : (
