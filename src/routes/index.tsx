@@ -166,26 +166,26 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="Película Certa" width={40} height={40} className="h-10 w-10 rounded-xl" />
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">Película Certa</h1>
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <img src={logo} alt="Película Certa" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl" />
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-bold tracking-tight">Película Certa</h1>
               <p className="text-xs text-muted-foreground">{models.length} modelos · Base 1</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            {isAdmin && <Link to="/aprovacoes" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Aprovações</Link>}
-            <Link to="/cadastro" className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Entrar / Cadastrar</Link>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:flex">
+            {isAdmin && <Link to="/aprovacoes" className="col-span-3 inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 py-2 text-sm hover:bg-accent">Aprovações</Link>}
+            <Link to="/cadastro" className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border border-border px-3 sm:px-4 py-2 text-sm hover:bg-accent">Entrar / Cadastrar</Link>
             <button
               onClick={() => { if (confirm("Restaurar dados da planilha?")) { setModels(base.models as Model[]); setSelected(null); } }}
-              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
+              aria-label="Restaurar" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
             >
               <RotateCcw className="h-4 w-4" /> <span className="hidden sm:inline">Restaurar</span>
             </button>
             <button
               onClick={() => setEditing({ id: crypto.randomUUID(), modelo: "", marca: marca === "Todas" ? "" : marca, compativeis: [], fonte: "Cadastro manual" })}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-3 sm:px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
               <Plus className="h-4 w-4" /> Novo modelo
             </button>
@@ -193,9 +193,9 @@ function Index() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-3xl px-2 py-2 sm:px-4 sm:py-6">
         {aviso && <div className="mb-4 flex items-center justify-between rounded-xl border border-border bg-secondary px-4 py-3 text-sm">{aviso}<button onClick={() => setAviso(null)} aria-label="Fechar"><X className="h-4 w-4" /></button></div>}
-        <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden rounded-3xl border border-border"><div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground"><img src={logo} alt="" className="h-9 w-9 rounded-full" /><div><div className="text-sm font-semibold">Película Certa</div><div className="text-[11px] opacity-70">{chat.some((c) => c.typing) ? "digitando…" : "online"}</div></div></div>
+        <div className="flex h-[calc(100dvh-9.5rem)] flex-col overflow-hidden rounded-2xl sm:h-[calc(100dvh-10rem)] sm:rounded-3xl border border-border"><div className="flex items-center gap-3 bg-primary px-4 py-3 text-primary-foreground"><img src={logo} alt="" className="h-9 w-9 rounded-full" /><div><div className="text-sm font-semibold">Película Certa</div><div className="text-[11px] opacity-70">{chat.some((c) => c.typing) ? "digitando…" : "online"}</div></div></div>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-secondary overscroll-contain p-4 sm:p-6">
             {chat.map((c, i) => c.role === "user" ? (
               <div key={i} className="flex justify-end animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -221,8 +221,8 @@ function Index() {
             <div ref={endRef} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); const t = q.trim(); if (!t) return; const at = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); setChat((p) => [...p, { role: "user", text: t, at }, { role: "bot", typing: true }]); setQ(""); setTimeout(() => setChat((p) => p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot", term: t, at } : c))), 1400); }} className="flex items-center gap-2 border-t border-border p-3">
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="w-full rounded-full bg-secondary px-4 py-2.5 text-sm outline-none" />
-            <button className="rounded-full bg-primary p-2.5 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="min-w-0 w-full rounded-full bg-secondary px-4 py-2.5 text-base outline-none sm:text-sm" />
+            <button className="shrink-0 rounded-full bg-primary p-3 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
           </form>
         </div>
       </main>
@@ -251,7 +251,7 @@ function Index() {
             ))}
             {selected.compativeis.length === 0 && <p className="text-sm text-muted-foreground">Nenhum compatível cadastrado.</p>}
           </div>
-          {isAdmin && <div className="mt-8 flex gap-2">
+          {isAdmin && <div className="mt-8 grid grid-cols-2 gap-2 sm:flex">
             <button onClick={() => { setEditing(selected); setSelected(null); }} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"><Pencil className="h-4 w-4" />Editar</button>
             <button onClick={() => remove(selected.id)} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"><Trash2 className="h-4 w-4" />Excluir</button>
           </div>}
@@ -302,7 +302,7 @@ function Editor({ model, marcas, onSave, onClose }: { model: Model; marcas: stri
         <label className="block text-sm font-medium">Compatíveis (separe com ;)
           <textarea rows={4} value={c} onChange={(e) => setC(e.target.value)} className={field} />
         </label>
-        <div className="flex justify-end gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
           <button type="button" onClick={onClose} className="rounded-full border border-border px-4 py-2 text-sm">Cancelar</button>
           <button className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">Salvar</button>
         </div>
