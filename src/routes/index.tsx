@@ -128,7 +128,10 @@ function Index() {
     const at = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     setChat((p) => [...p, { role: "user", text: term, at }, { role: "bot", typing: true }]);
     setQ("");
-    setTimeout(() => setChat((p) => p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot" as const, term, at } : c))), 1400);
+    setTimeout(() => setChat((p) => {
+      const n = p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot" as const, term, at } : c));
+      return all.some((m) => matches(m, term)) ? [...n, { role: "bot" as const, text: "Quais outros modelos você gostaria de consultar?", at }] : n;
+    }), 1400);
   };
   const SUGESTOES = ["iPhone 13", "Galaxy A15", "Redmi Note 13"];
   const Chips = ({ list, ref2 }: { list: string[]; ref2: { modelo: string; marca: string }[] }) => (
