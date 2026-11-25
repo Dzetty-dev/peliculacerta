@@ -3,11 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
-import base2 from "@/data/base2.json";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
-type B2 = { id: string; modelo: string; marca: string; compativeis: string[]; status: string; tela: string };
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -60,8 +58,6 @@ function Index() {
   const [tab, setTab] = useState<"modelos" | "grupos">("modelos");
   const [selected, setSelected] = useState<Model | null>(null);
   const [editing, setEditing] = useState<Model | null>(null);
-  const [showB2, setShowB2] = useState(false);
-  useEffect(() => { setShowB2(false); }, [q]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [aprovados, setAprovados] = useState<Model[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -93,10 +89,6 @@ function Index() {
       (!onlyCompat || m.compativeis.length > 0) &&
       (!nq || norm(m.modelo) === nq || norm(m.modelo) === norm(m.marca) + nq),
   );
-  const b2 = (base2.models as B2[]).filter(
-    (m) => (marca === "Todas" || norm(m.marca) === norm(marca)) && !!nq && (norm(m.modelo) === nq || norm(m.modelo) === norm(m.marca) + nq),
-  );
-  const fallback = !!nq && filtered.length === 0;
   const groups = (base.groups as Group[]).filter(
     (g) => (marca === "Todas" || g.marca === marca) && (!nq || g.membros.some((x) => norm(x).includes(nq)) || norm(g.grupo).includes(nq)),
   );
@@ -151,22 +143,15 @@ function Index() {
   const Answer = ({ term }: { term: string }) => {
     const match = (m: { modelo: string; marca: string }) => matches(m, term);
     const r1 = all.filter(match);
-    const r2 = (base2.models as B2[]).filter(match);
-    if (!r1.length && !r2.length) return <p>Não encontrei compatibilidades para "{term}". Tente digitar o modelo de outra forma.</p>;
+    if (!r1.length) return <p>Não encontrei compatibilidades para "{term}". Tente digitar o modelo de outra forma.</p>;
     return (
       <>
-        <p>{r1.length ? "Encontrei isto:" : "Não achei na Base 1, mas encontrei na Base 2 (Complementar):"}</p>
+        <p>Encontrei isto:</p>
         {r1.map((m) => (
           <button key={m.id} onClick={() => setSelected(m)} className="block w-full rounded-2xl border border-border p-4 text-left hover:border-foreground">
             <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={1} /></div>
             <div className="mb-2 mt-1 font-bold">{m.modelo}</div><Chips list={m.compativeis} ref2={models} />
           </button>
-        ))}
-        {r2.map((m) => (
-          <div key={m.id} className="rounded-2xl border border-dashed border-border p-4">
-            <div className="flex items-center justify-between gap-2"><span className="text-xs uppercase tracking-widest text-muted-foreground">{m.marca}</span><Badge b={2} /></div>
-            <div className="mb-2 mt-1 font-bold">{m.modelo}</div><Chips list={m.compativeis} ref2={[...models, ...(base2.models as B2[])]} />
-          </div>
         ))}
       </>
     );
