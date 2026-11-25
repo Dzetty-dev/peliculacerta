@@ -161,3 +161,39 @@
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* Película Certa — refreshed chat-inspired interface */
+.pc-topbar { background: #fff; }
+.pc-topbar > div { padding-top: 1.15rem; padding-bottom: 1.15rem; }
+.pc-main { max-width: 900px; }
+.pc-chat { border-color: #d9d9d9; border-radius: 28px !important; box-shadow: 0 12px 35px rgb(0 0 0 / 7%); background: #fff; }
+.pc-chat-head { min-height: 76px; background: #080808 !important; padding: 14px 20px; }
+.pc-chat-head img { background: #fff; padding: 3px; }
+.pc-head-action { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: #f8f8f8; transition: background .18s; }
+.pc-head-action:hover { background: rgb(255 255 255 / 14%); }
+.pc-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; min-width: 180px; overflow: hidden; border: 1px solid #e5e5e5; border-radius: 16px; background: #fff; padding: 6px; color: #171717; box-shadow: 0 12px 32px rgb(0 0 0 / 15%); }
+.pc-menu button, .pc-menu a { display: block; width: 100%; border-radius: 10px; padding: 11px 12px; text-align: left; font-size: 13px; }
+.pc-menu button:hover, .pc-menu a:hover { background: #f3f3f3; }
+.pc-chat-body { background-color: #f2f2f2 !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.045' stroke-width='1.5'%3E%3Ccircle cx='20' cy='24' r='8'/%3E%3Cpath d='M15 24h10M20 19v10M78 17l5 8 9 2-7 6 1 9-8-5-8 5 1-9-7-6 9-2zM24 82c8-9 16 1 8 8l-8 8-8-8c-8-7 0-17 8-8zM85 77h18v14H85zM90 72v5m8-5v5M48 45l10 17H38zM65 98l7-13 7 13z'/%3E%3C/g%3E%3C/svg%3E"); }
+.pc-bot-bubble { border: 1px solid rgb(0 0 0 / 7%); border-radius: 25px 25px 25px 8px !important; padding: 17px 18px 9px !important; box-shadow: 0 3px 8px rgb(0 0 0 / 5%) !important; }
+.pc-result-card { margin-top: 12px; border: 1.5px solid #d7d7d7 !important; border-radius: 25px !important; background: #fff !important; padding: 24px !important; box-shadow: none !important; transition: border-color .18s, transform .18s; }
+.pc-result-card:hover { border-color: #999 !important; transform: translateY(-1px); }
+.pc-model-chip { display: inline-flex; border: 1.5px solid #222; border-radius: 999px !important; background: #f0f0f0 !important; padding: 5px 12px !important; font-size: 13px !important; line-height: 1.3; }
+.pc-composer { background: #fff; padding: 16px 20px 18px !important; }
+.pc-composer input { min-height: 54px; border: 1px solid transparent; background: #f0f0f2 !important; padding-left: 20px !important; }
+.pc-composer input:focus { border-color: #c9c9c9; background: #fff !important; }
+.pc-send { width: 54px; height: 54px; display: grid; place-items: center; background: #050505 !important; }
+@media (max-width: 640px) {
+  .pc-topbar > div { gap: 15px; padding: 16px 16px 18px; }
+  .pc-topbar h1 { font-size: 20px; }
+  .pc-topbar .grid { gap: 8px; }
+  .pc-topbar .grid a, .pc-topbar .grid button { min-height: 54px; border-radius: 999px; font-size: 14px; }
+  .pc-main { padding: 10px 10px 14px !important; }
+  .pc-chat { height: calc(100dvh - 285px) !important; min-height: 430px; border-radius: 26px !important; }
+  .pc-chat-head { min-height: 68px; padding: 12px 14px; }
+  .pc-chat-body { padding: 16px 12px !important; }
+  .pc-bot-bubble { max-width: calc(100% - 42px) !important; }
+  .pc-result-card { padding: 18px !important; }
+  .pc-composer { padding: 12px !important; }
+}
