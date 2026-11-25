@@ -35,6 +35,27 @@ const BRANDS = ["Apple", "Asus", "Infinix", "Itel", "LG", "Lenovo", "Motorola", 
 const ALIAS: Record<string, string> = { iphone: "Apple", galaxy: "Samsung", moto: "Motorola", redmi: "Xiaomi", poco: "Xiaomi", mi: "Xiaomi" };
 const STRIP = ["apple","samsung","motorola","xiaomi","galaxy","moto","iphone","redmi","poco","lg","asus","nokia","oppo","realme","infinix","itel","lenovo","tecno"];
 const keysOf = (s: string) => { const out = new Set([norm(s)]); let cur = norm(s); for (let i = 0; i < 2; i++) { const p = STRIP.find((w) => cur.startsWith(w) && cur.length > w.length); if (!p) break; cur = cur.slice(p.length); out.add(cur); } return out; };
+const parts = (s: string) => { let c = norm(s); for (let i = 0; i < 2; i++) { const p = STRIP.find((w) => c.startsWith(w) && c.length > w.length); if (!p) break; c = c.slice(p.length); } const m = c.match(/^([a-z]*)(\d*)(.*)$/); return { l: m?.[1] ?? c, n: m?.[2] ? Number(m[2]) : null, r: m?.[3] ?? "" }; };
+export function suggest(term: string, list: { modelo: string; marca: string }[]) {
+  const nt = norm(term);
+  const brand = Object.entries(ALIAS).find(([k]) => nt.startsWith(k))?.[1] ?? BRANDS.find((b) => nt.startsWith(norm(b)));
+  const q = parts(term);
+  const seen = new Set<string>();
+  return list.map((m) => {
+    const p = parts(m.modelo);
+    let sc = 0;
+    if (brand && m.marca === brand) sc += 2;
+    const rel = q.l === p.l && (q.l !== "" || (!!brand && m.marca === brand));
+    if (rel) sc += 3; else return { m, sc: 0, d: 0 };
+    const d = q.n !== null && p.n !== null ? Math.abs(q.n - p.n) : 99;
+    if (d <= 2) sc += 2;
+    if (q.r && p.r && (p.r.includes(q.r) || q.r.includes(p.r))) sc += 1;
+    return { m, sc, d };
+  }).filter((x) => x.sc >= 3)
+    .sort((a, b) => b.sc - a.sc || a.d - b.d)
+    .filter((x) => { const k = norm(x.m.modelo); if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 4).map((x) => x.m.modelo);
+}
 const matches = (m: { modelo: string; marca: string }, term: string) => { const q = keysOf(term); const mk = keysOf(m.modelo); mk.add(norm(m.modelo).replace(norm(m.marca), "")); for (const k of q) if (k && mk.has(k)) return true; return false; };
 function brandOf(name: string, models: { modelo: string; marca: string }[]) {
   const hit = models.find((m) => norm(m.modelo) === norm(name));
@@ -146,7 +167,21 @@ function Index() {
   const Answer = ({ term }: { term: string }) => {
     const match = (m: { modelo: string; marca: string }) => matches(m, term);
     const r1 = all.filter(match);
-    if (!r1.length) return <p>Não encontrei compatibilidades para "{term}". Tente digitar o modelo de outra forma.</p>;
+    if (!r1.length) {
+      const sg = suggest(term, all);
+      return (
+        <>
+          <p>Não encontrei compatibilidades para "{term}". {sg.length ? "Talvez você queira um destes:" : "Tente digitar o modelo de outra forma."}</p>
+          {sg.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {sg.map((s) => (
+                <button key={s} onClick={() => send(s)} className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent">{s}</button>
+              ))}
+            </div>
+          )}
+        </>
+      );
+    }
     return (
       <>
         <p>Encontrei isto:</p>
