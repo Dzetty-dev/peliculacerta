@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, X, Layers, RotateCcw, Send, Bot } from "lucide-react";
 import base from "@/data/base1.json";
 import logo from "@/assets/logo.png";
 import base2 from "@/data/base2.json";
@@ -130,6 +130,15 @@ function Index() {
   ]);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chat]);
+  const send = (t: string) => {
+    const term = t.trim();
+    if (!term) return;
+    const at = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    setChat((p) => [...p, { role: "user", text: term, at }, { role: "bot", typing: true }]);
+    setQ("");
+    setTimeout(() => setChat((p) => p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot" as const, term, at } : c))), 1400);
+  };
+  const SUGESTOES = ["iPhone 13", "Galaxy A15", "Redmi Note 13"];
   const Chips = ({ list, ref2 }: { list: string[]; ref2: { modelo: string; marca: string }[] }) => (
     <div className="space-y-2">
       {groupByBrand(list, ref2).map(([b, l]) => (
@@ -204,8 +213,11 @@ function Index() {
                 </div>
               </div>
             ) : (
-              <div key={i} className="flex animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="min-w-0 max-w-[90%] space-y-3 rounded-2xl rounded-tl-none bg-background px-3 pb-1 pt-2 text-sm shadow-sm">
+              <div key={i} className="flex items-end gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-background shadow-sm" aria-hidden="true">
+                  <Bot className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 max-w-[85%] space-y-3 rounded-3xl rounded-bl-md bg-background px-4 pb-1 pt-2 text-sm shadow-sm">
                   {c.typing ? (
                     <div className="flex gap-1 py-2" aria-label="Digitando">
                       {[0, 150, 300].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground" style={{ animationDelay: `${d}ms` }} />)}
@@ -213,6 +225,15 @@ function Index() {
                   ) : (<>
                     {c.text && <p className="whitespace-pre-line">{c.text}</p>}
                     {c.term && <Answer term={c.term} />}
+                    {i === 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {SUGESTOES.map((s) => (
+                          <button key={s} onClick={() => send(s)} className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent">
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <div className="text-right text-[10px] text-muted-foreground">{c.at}</div>
                   </>)}
                 </div>
@@ -220,7 +241,7 @@ function Index() {
             ))}
             <div ref={endRef} />
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); const t = q.trim(); if (!t) return; const at = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); setChat((p) => [...p, { role: "user", text: t, at }, { role: "bot", typing: true }]); setQ(""); setTimeout(() => setChat((p) => p.map((c, i) => (i === p.length - 1 && c.typing ? { role: "bot", term: t, at } : c))), 1400); }} className="flex items-center gap-2 border-t border-border p-3">
+          <form onSubmit={(e) => { e.preventDefault(); send(q); }} className="flex items-center gap-2 border-t border-border p-3">
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Digite o modelo… ex: iphone 13" className="min-w-0 w-full rounded-full bg-secondary px-4 py-2.5 text-base outline-none sm:text-sm" />
             <button className="shrink-0 rounded-full bg-primary p-3 text-primary-foreground" aria-label="Enviar"><Send className="h-4 w-4" /></button>
           </form>
